@@ -1,0 +1,75 @@
+# Rules modelled on what three US campus or research services publish.
+#
+# These are simplified readings of public pages, made on 2026-12-29 without the
+# help of the teams that run them. They are starting points, not a description
+# of how those services behave. Check the source before relying on any number.
+#
+# There is no [capacity] here because it depends on your hardware. Without it,
+# models count as never full and only the limits below refuse anyone:
+#
+#   [capacity]
+#   slots = { "my-large-model" = 24 }
+
+# https://nrp.ai/documentation/userdocs/ai/llm-managed/fair-use/
+# Left out: tighter concurrency for long prompts, and lower values per model.
+# The page does not say how the minute is measured; a fixed window is assumed.
+[[policy]]
+name = "Output tokens per minute"
+description = "As published by the National Research Platform, simplified"
+
+[[policy.limit]]
+name = "48k output tokens a minute"
+type = "tokens"
+count = "output"
+per = ["key", "model"]
+window_s = 60
+limit = 48_000
+
+[[policy.limit]]
+name = "16 at once per model"
+type = "concurrency"
+per = ["user", "model"]
+limit = 16
+
+# https://docs.arc.vt.edu/ai/011_llm_api_arc_vt_edu.html
+# The page describes the shared queue and 9 minute wait for one model only.
+[[policy]]
+name = "Concurrency and turns"
+description = "As published by Virginia Tech ARC, simplified"
+scheduler = "round_robin"
+max_wait_s = 540
+
+[[policy.limit]]
+name = "10 at once per model"
+type = "concurrency"
+per = ["user", "model"]
+limit = 10
+
+[[policy.limit]]
+name = "20 at once in total"
+type = "concurrency"
+per = ["user"]
+limit = 20
+
+# https://github.com/ui-insight/MindRouter (README and default settings)
+# Weights are the documented ones. The two limits are that project's built-in
+# defaults, which each site changes per group.
+[[policy]]
+name = "Weighted queue with budgets"
+description = "MindRouter's documented weights and built-in defaults, simplified"
+scheduler = "weighted"
+weights = { faculty = 3, staff = 2, student = 1, admin = 10 }
+
+[[policy.limit]]
+name = "60 requests a minute"
+type = "requests"
+per = ["user"]
+window_s = 60
+limit = 60
+
+[[policy.limit]]
+name = "Tokens per 30 days"
+type = "tokens"
+per = ["user"]
+window_s = 2_592_000
+limit = 100_000

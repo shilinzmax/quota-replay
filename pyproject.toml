@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "quota-replay"
+version = "0.1.0"
+description = "Replay a shared LLM service's usage log offline and compare who gets rejected and who waits under different quota rules."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+quota-replay = "quota_replay.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/quota_replay"]

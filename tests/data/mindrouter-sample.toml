@@ -1,0 +1,12 @@
+# The sample log was made with 4 slots per model, first come first served.
+# "Rules in force" repeats that, so the report can compare logged and replayed waits.
+[capacity]
+slots = { "*" = 4 }
+max_wait_s = 15
+
+[[policy]]
+name = "Rules in force"
+
+[[policy]]
+name = "Take turns"
+scheduler = "round_robin"

@@ -1,0 +1,43 @@
+# Policies compared by `quota-replay demo`. Edit and re-run.
+# Every setting is explained in docs/policies.md.
+
+[capacity]
+# How many requests each model can run at once (for example vLLM --max-num-seqs
+# times the number of replicas). Leave a model out to treat it as never full.
+slots = { "chat-large" = 24, "chat-small" = 32 }
+max_wait_s = 540
+
+[clients]
+retries = 2
+backoff_s = 5
+
+[[policy]]
+name = "Shared queue"
+description = "No per-user rules"
+
+[[policy]]
+name = "10 at once"
+description = "Each user may have 10 requests queued or running per model"
+
+[[policy.limit]]
+name = "10 in flight per model"
+type = "concurrency"
+per = ["user", "model"]
+limit = 10
+
+[[policy]]
+name = "Token rate"
+description = "Each user may produce 20,000 output tokens a minute per model"
+
+[[policy.limit]]
+name = "20k output tokens a minute"
+type = "tokens"
+count = "output"
+per = ["user", "model"]
+window_s = 60
+limit = 20_000
+
+[[policy]]
+name = "Take turns"
+description = "Nobody is refused up front; users are served in rotation"
+scheduler = "round_robin"
