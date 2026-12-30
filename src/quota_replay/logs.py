@@ -11,6 +11,8 @@ import gzip
 import io
 import json
 import math
+import re
+import sys
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -27,7 +29,7 @@ class LogError(ValueError):
     """The log cannot be used; the message says why."""
 
 
-@dataclass(slots=True)
+@dataclass(**({"slots": True} if sys.version_info >= (3, 10) else {}))  # saves memory on long logs
 class Request:
     arrival_ms: int
     user: str
@@ -58,7 +60,10 @@ def _time_ms(value) -> int:
     try:
         return round(float(text) * 1000)
     except ValueError:
-        when = datetime.fromisoformat(text)
+        # Before Python 3.11, fromisoformat takes neither "Z" nor fractions of odd length.
+        text = re.sub(r"[Zz]$", "+00:00", text)
+        text = re.sub(r"\.(\d+)", lambda m: "." + m[1][:6].ljust(6, "0"), text)
+        when = datetime.fromisoformat(re.sub(r"([+-]\d\d)$", r"\1:00", text) if ":" in text else text)
     if when.tzinfo is None:
         when = when.replace(tzinfo=timezone.utc)
     return round(when.timestamp() * 1000)

@@ -6,7 +6,7 @@ quota-replay answers that for shared LLM services at universities and research
 centers. It takes the usage log you already have, replays it offline under each
 set of rules you want to compare, and shows the effect on each user group.
 
-- **Nothing leaves your machine.** No network calls, no API keys, no dependencies beyond Python 3.11.
+- **Nothing leaves your machine.** No network calls, no API keys, needs only Python 3.9 or newer.
 - **It never needs prompts.** Only times, user, group, model and token counts are read.
 - **It says when not to trust it.** If your log records real waiting times, the report puts them next to the replayed ones.
 
@@ -18,11 +18,12 @@ trace, not yet on a live service's log.
 From this folder:
 
 ```sh
-pip install .
-quota-replay demo
+python3 -m venv .venv
+.venv/bin/pip install .
+.venv/bin/quota-replay demo
 ```
 
-Or, without installing: `PYTHONPATH=src python3 -m quota_replay demo`
+Python 3.11 and newer can also run it without installing: `PYTHONPATH=src python3 -m quota_replay demo`
 
 This makes up a week of campus traffic (475 users, 46,154 requests), replays it
 under four policies and writes `quota-replay-demo/report.html`. **The data is

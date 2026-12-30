@@ -7,10 +7,10 @@ name = "quota-replay"
 version = "0.1.0"
 description = "Replay a shared LLM service's usage log offline and compare who gets rejected and who waits under different quota rules."
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.9"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-dependencies = []
+dependencies = ["tomli>=2; python_version < '3.11'"]
 
 [project.scripts]
 quota-replay = "quota_replay.cli:main"

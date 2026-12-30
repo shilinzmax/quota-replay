@@ -6,10 +6,14 @@ table and one or more [[policy]] tables. See docs/policies.md.
 
 from __future__ import annotations
 
-import tomllib
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 from pathlib import Path
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # before Python 3.11
+    import tomli as tomllib
 
 SCOPES = ("user", "key", "group", "model")
 TYPES = ("concurrency", "requests", "tokens")

@@ -70,6 +70,12 @@ class Files(unittest.TestCase):
         self.assertEqual([(r.user, r.service_ms, r.queue_ms) for r in log.requests], [("9", 900, None), ("8", 900, None)])
         self.assertTrue(any("no recorded queue time" in w for w in log.warnings))
 
+    def test_time_formats(self):
+        want = 1_796_119_202_500  # 2026-12-01 10:00:02.5 UTC
+        for text in ("2026-12-01T10:00:02.5Z", "2026-12-01 10:00:02.500", "2026-12-01T10:00:02.500000+00:00",
+                     "2026-12-01 10:00:02.5+00", "2026-12-01T04:00:02.500-06:00", "1796119202.5", 1796119202.5):
+            self.assertEqual(logs._time_ms(text), want, text)
+
     def test_burstgpt(self):
         path = self.write("b.csv", "Timestamp,Session ID,Elapsed time,Model,Request tokens,Response tokens,Total tokens,"
                                    "Log Type\n5,s1,43,GPT-4,906,446,1352,Conversation log\n6,,1,GPT-4,1,2,3,API log\n")
