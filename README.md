@@ -15,9 +15,9 @@ public traces, not yet on a live service's log.
 
 ## Try it
 
-From this folder:
-
 ```sh
+git clone https://github.com/shilinzmax/quota-replay.git
+cd quota-replay
 python3 -m venv .venv
 .venv/bin/pip install .
 .venv/bin/quota-replay demo
@@ -26,7 +26,12 @@ python3 -m venv .venv
 Python 3.9 or newer is enough. From 3.11 on you can also run it without installing: `PYTHONPATH=src python3 -m quota_replay demo`
 
 This makes up a week of campus traffic (475 users, 46,154 requests), replays it
-under four policies and writes `quota-replay-demo/report.html`. **The data is
+under four policies and writes `quota-replay-demo/report.html`. Open that file in a browser.
+
+![Top of the demo report: for each user group, the share of requests not served and the share that waited over 10 seconds, under four policies. Synthetic data.](docs/images/demo-report.png)
+
+The same report is in [examples/demo-report-synthetic.html](examples/demo-report-synthetic.html); GitHub
+shows its source, so download it to view it. **The data is
 synthetic**, so the numbers show what the tool does, not how a real campus
 behaves:
 
@@ -47,6 +52,7 @@ parallel requests does, without refusing any research work.
 ## Use your own log
 
 ```sh
+source .venv/bin/activate                                   # once per terminal
 quota-replay inspect usage.csv                              # what is in it?
 quota-replay compare usage.csv policies.toml --html report.html
 ```
@@ -95,7 +101,7 @@ Some gateways set output tokens aside before a request runs and settle afterward
 the first part of your log and scoring on the last part:
 
 ```sh
-.venv/bin/pip install '.[reserve]'       # adds scikit-learn
+pip install '.[reserve]'       # adds scikit-learn
 quota-replay reserve usage.csv --batch 16 --target 0.95
 ```
 
