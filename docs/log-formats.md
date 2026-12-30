@@ -52,3 +52,9 @@ The [public trace](https://github.com/HPMLL/BurstGPT) (CC BY 4.0) has no users. 
 conversation counts as one user, and all API traffic as one more. That is fine for
 trying out queues, but it makes per-user limits look far harsher on API traffic than
 they would be.
+
+## Azure LLM inference traces
+
+The public [2023 and 2024 traces](https://github.com/Azure/AzurePublicDataset) (CC BY 4.0) have
+only `TIMESTAMP`, `ContextTokens` and `GeneratedTokens`. They work with `reserve`. `compare`
+refuses them, because there are no users or running times.

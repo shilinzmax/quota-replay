@@ -6,7 +6,7 @@ quota-replay answers that for shared LLM services at universities and research
 centers. It takes the usage log you already have, replays it offline under each
 set of rules you want to compare, and shows the effect on each user group.
 
-- **Nothing leaves your machine.** No network calls, no API keys, needs only Python 3.9 or newer.
+- **Nothing leaves your machine.** No network calls and no API keys.
 - **It never needs prompts.** Only times, user, group, model and token counts are read.
 - **It says when not to trust it.** If your log records real waiting times, the report puts them next to the replayed ones.
 
@@ -23,7 +23,7 @@ python3 -m venv .venv
 .venv/bin/quota-replay demo
 ```
 
-Python 3.11 and newer can also run it without installing: `PYTHONPATH=src python3 -m quota_replay demo`
+Python 3.9 or newer is enough. From 3.11 on you can also run it without installing: `PYTHONPATH=src python3 -m quota_replay demo`
 
 This makes up a week of campus traffic (475 users, 46,154 requests), replays it
 under four policies and writes `quota-replay-demo/report.html`. **The data is
@@ -58,6 +58,7 @@ These formats are recognised from their columns ([details](docs/log-formats.md))
 | [MindRouter](https://github.com/ui-insight/MindRouter) | The admin audit export, CSV or JSON |
 | [LiteLLM](https://github.com/BerriAI/litellm) | The `LiteLLM_SpendLogs` table, CSV or JSON |
 | [BurstGPT](https://github.com/HPMLL/BurstGPT) | The public trace, as downloaded |
+| [Azure LLM traces](https://github.com/Azure/AzurePublicDataset) | The 2023 or 2024 CSV, for `reserve` only |
 | Anything else | A CSV with `arrival`, `user`, `service_ms` and a few optional columns |
 
 If the log has no groups, add `--groups users.csv` with the columns `user,group`.
@@ -86,6 +87,21 @@ scheduler = "round_robin"
 [docs/policies.md](docs/policies.md) lists every setting. `published-examples.toml` in
 [src/quota_replay/policies](src/quota_replay/policies) has rules modelled on what three
 US services publish.
+
+## How much should a reservation hold?
+
+Some gateways set output tokens aside before a request runs and settle afterwards.
+`reserve` compares five ways to choose the amount for a batch of requests, learning on
+the first part of your log and scoring on the last part:
+
+```sh
+.venv/bin/pip install '.[reserve]'       # adds scikit-learn
+quota-replay reserve usage.csv --batch 16 --target 0.95
+```
+
+It shows how often each rule falls short and how much quota it leaves unused. See
+[docs/reserve.md](docs/reserve.md). With `--batch 1`, the fixed rule's amount can be used as
+`reserve_output_tokens` in a policy.
 
 ## Share a log safely
 

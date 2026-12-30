@@ -164,12 +164,26 @@ def _burstgpt(row) -> Request:
     )
 
 
+def _azure(row) -> Request:
+    # No users, models or running times: enough for `reserve`, not for `compare`.
+    return Request(
+        arrival_ms=_time_ms(row["TIMESTAMP"]),
+        user="(unknown)",
+        group="(unknown)",
+        model="(unknown)",
+        prompt_tokens=_count(row["ContextTokens"]),
+        completion_tokens=_count(row["GeneratedTokens"]),
+        service_ms=0,
+    )
+
+
 # format -> (columns that identify it, row reader)
 READERS = {
     "native": ({"arrival", "user", "service_ms"}, _native),
     "litellm": ({"startTime", "endTime", "completion_tokens"}, _litellm),
     "mindrouter": ({"created_at", "user_id", "total_time_ms"}, _mindrouter),
     "burstgpt": ({"Timestamp", "Elapsed time", "Log Type"}, _burstgpt),
+    "azure": ({"TIMESTAMP", "ContextTokens", "GeneratedTokens"}, _azure),
 }
 
 
@@ -274,6 +288,8 @@ def _warn(log: Log) -> None:
             f"{refused:,} rows were refused by the platform when the log was made. They have no running time, "
             "so they cannot be replayed, and real demand was higher than what is shown here."
         )
+    if log.format == "azure":
+        log.warnings.append("This trace has no users, models or running times.")
     if any(r.group == NO_GROUP for r in log.requests):
         log.warnings.append("Some users have no group. Pass --groups users.csv (columns user,group) to add them.")
     unknown = sum(r.queue_ms is None for r in log.requests)

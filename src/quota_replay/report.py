@@ -93,6 +93,35 @@ def text(s: dict) -> str:
     return "\n".join(out).rstrip()
 
 
+def reserve_text(r: dict) -> str:
+    n = r["requests"]
+    out = [
+        *r["notes"],
+        f"Batches of {r['batch']}, aiming to cover {100 * r['target']:g}% of them"
+        + (f", model {r['model']}" if r["model"] else ""),
+        f"Learned on {n['train']:,} requests, calibrated on the next {n['calibrate']:,}, "
+        f"tested on the last {n['test']:,} ({r['test_batches']:,} batches)",
+        "",
+        _table(["rule", "top-ups", "share", f"within {r['most_top_ups_allowed']:,}", "unused/request", "short/batch"], [
+            [rule, f"{v['top_ups']:,}", f"{v['top_up_pct']:.2f}%", "yes" if v["passes"] else "no",
+             f"{v['excess_per_request']:,.2f}", f"{v['gap_per_batch']:,.2f}"] for rule, v in r["rules"].items()]),
+        "",
+        "A top-up means the reservation was too small. Unused and short are output tokens, averaged over everything.",
+    ]
+    best = r["least_excess_that_passes"]
+    if best is None:
+        out.append("No rule stayed within the allowed top-ups. Try a higher --target with the same --max-top-ups.")
+    else:
+        out.append(f"Least unused quota within the allowed top-ups: {best}. Check it on another period before relying on it.")
+    out.append(f"The fixed rule sets aside {r['fixed_hold']:,} tokens for every batch.")
+    changed = r["ordered_vs_shuffled_changed"]
+    out.append(f"Keeping arrival order during calibration moves the margin from {r['margins']['shuffled']:,.1f} to "
+               f"{r['margins']['ordered']:,.1f} tokens and changes the result of {changed:,} "
+               f"{'batch' if changed == 1 else 'batches'}.")
+    out += ["", *(f"Note: {w}" for w in r["warnings"])]
+    return "\n".join(out).rstrip()
+
+
 CSS = """
 :root{color-scheme:light;--page:#f7f7f5;--card:#fff;--ink:#191919;--ink2:#5f5f5f;--line:#e3e3e0;--track:#f0f0ee;
 --warn-bg:#fff6df;--warn-line:#e4c77a;

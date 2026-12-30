@@ -9,7 +9,7 @@ import sys
 from importlib import resources
 from pathlib import Path
 
-from . import __version__, demo, engine, logs, metrics, policy, report
+from . import __version__, demo, engine, logs, metrics, policy, report, reserve
 
 MAX_POLICIES = 8
 
@@ -34,7 +34,18 @@ def _compare(log: logs.Log, policies: list[policy.Policy], args) -> None:
 
 
 def cmd_compare(args) -> None:
-    _compare(_read(args), policy.load(args.policies), args)
+    log = _read(args)
+    if log.format == "azure":
+        raise logs.LogError("this trace has no users or running times, so it only works with `reserve`")
+    _compare(log, policy.load(args.policies), args)
+
+
+def cmd_reserve(args) -> None:
+    result = reserve.from_log(_read(args), args.batch, args.target, args.max_top_ups, args.model)
+    print(report.reserve_text(result))
+    if args.json:
+        Path(args.json).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        print(f"\nNumbers: {args.json}")
 
 
 def cmd_inspect(args) -> None:
@@ -94,6 +105,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--slow", type=float, default=10, metavar="SECONDS",
                    help="report the share of served requests that waited longer than this (default: %(default)s)")
     p.set_defaults(run=cmd_compare)
+
+    p = sub.add_parser("reserve", help="how many output tokens to set aside per batch (needs scikit-learn)")
+    with_log(p)
+    p.add_argument("--batch", type=int, default=16, help="requests that share one reservation (default: %(default)s)")
+    p.add_argument("--target", type=float, default=0.95,
+                   help="share of batches the reservation should cover (default: %(default)s)")
+    p.add_argument("--max-top-ups", type=float, metavar="SHARE",
+                   help="share of batches that may need more tokens (default: 1 - target)")
+    p.add_argument("--model", help="use only this model's requests")
+    p.add_argument("--json", metavar="FILE", help="write all numbers as JSON")
+    p.set_defaults(run=cmd_reserve)
 
     p = sub.add_parser("scrub", help="write a copy without user names or dates")
     with_log(p)
