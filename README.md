@@ -10,8 +10,8 @@ set of rules you want to compare, and shows the effect on each user group.
 - **It never needs prompts.** Only times, user, group, model and token counts are read.
 - **It says when not to trust it.** If your log records real waiting times, the report puts them next to the replayed ones.
 
-Status: early version. It has been run on synthetic data and on one public
-trace, not yet on a live service's log.
+Status: early version. It has been run on synthetic data and on
+public traces, not yet on a live service's log.
 
 ## Try it
 
